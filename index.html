@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Quyền Học Tập</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .option-card:hover { transform: translateY(-2px); transition: all 0.2s; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col items-center py-8 px-4">
+
+    <div id="app" class="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+        <!-- Progress Bar -->
+        <div class="h-2 bg-slate-100">
+            <div id="progress" class="h-full bg-blue-600 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div id="quiz-container" class="p-6 md:p-8">
+            <div class="flex justify-between items-center mb-6">
+                <span id="question-number" class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">Câu 1/10</span>
+                <span id="score-display" class="text-slate-500 text-sm font-medium">Điểm: 0</span>
+            </div>
+
+            <h2 id="question-text" class="text-xl font-bold text-slate-800 mb-8 leading-relaxed">
+                Đang tải câu hỏi...
+            </h2>
+
+            <div id="options" class="space-y-3">
+                <!-- Options will be injected here -->
+            </div>
+
+            <div id="feedback" class="mt-8 p-4 rounded-xl hidden">
+                <p id="feedback-text" class="font-semibold"></p>
+                <p id="explanation" class="text-sm mt-1 text-slate-600 italic"></p>
+                <button id="next-btn" class="mt-4 w-full bg-slate-800 text-white py-3 rounded-lg font-bold hover:bg-slate-700 transition-colors">
+                    Câu tiếp theo
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="result-container" class="hidden p-8 text-center">
+            <div class="mb-6">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-green-100 rounded-full mb-4">
+                    <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800">Hoàn thành bài tập!</h2>
+                <p class="text-slate-500 mt-2">Kết quả của bạn về kiến thức Quyền học tập</p>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-slate-50 p-4 rounded-xl">
+                    <p class="text-3xl font-bold text-blue-600" id="final-score">0</p>
+                    <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Điểm số</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl">
+                    <p class="text-3xl font-bold text-slate-800" id="accuracy">0%</p>
+                    <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Chính xác</p>
+                </div>
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all">
+                Làm lại bài tập
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Trong kì xét tuyển đại học, cao đẳng bạn A đã lựa chọn đăng kí xét tuyển vào ngành kế toán Học viện Ngân hàng vì đã từ lâu A mơ ước trở thành kế toán. Việc làm này thể hiện nội dung nào dưới đây?",
+                options: ["Học không hạn chế", "Bình đẳng về cơ hội học tập", "Học thường xuyên, học suốt đời", "Học bất cứ ngành nghề nào"],
+                answer: 3,
+                explanation: "Công dân có quyền lựa chọn ngành nghề phù hợp với năng khiếu, khả năng, sở thích và điều kiện của mình."
+            },
+            {
+                question: "Học thường xuyên, học suốt đời nghĩa là mọi công dân được học bằng",
+                options: ["các phương tiện hiện đại", "những cách thức thống nhất", "tất cả giáo trình nâng cao", "nhiều hình thức khác nhau"],
+                answer: 3,
+                explanation: "Học thường xuyên, học suốt đời có nghĩa là công dân có thể học ở các hệ thống trường lớp khác nhau, học chính quy hoặc giáo dục thường xuyên."
+            },
+            {
+                question: "Anh P đang học Đại học Y Hà Nội nhưng muốn học thêm văn bằng 2 ngành Dược sỹ tại một trường Cao đẳng. Anh P đã được hưởng quyền nào dưới đây?",
+                options: ["Quyền lao động thường xuyên", "Quyền được phát triển toàn diện", "Quyền học thường xuyên, học suốt đời", "Quyền tự do học tập"],
+                answer: 2,
+                explanation: "Việc học thêm văn bằng 2, học ở các cấp bậc khác nhau sau khi đã có bằng cấp thể hiện quyền học thường xuyên, học suốt đời."
+            },
+            {
+                question: "Nội dung nào dưới đây thể hiện nội dung quyền học không hạn chế của công dân?",
+                options: ["Học khi được chỉ định", "Học từ thấp đến cao", "Học thay người đại diện", "Học theo sự ủy quyền"],
+                answer: 1,
+                explanation: "Học không hạn chế có nghĩa là công dân có thể học từ tiểu học đến trung học, đại học, sau đại học."
+            },
+            {
+                question: "Theo quy định của pháp luật, một trong những nội dung của quyền học tập là mọi công dân đều được",
+                options: ["học không hạn chế", "hưởng mọi ưu đãi", "miễn, giảm học phí", "cộng điểm khu vực"],
+                answer: 0,
+                explanation: "Đây là một trong ba nội dung cốt lõi của quyền học tập theo Pháp luật Việt Nam."
+            },
+            {
+                question: "Một trong những nội dung cơ bản của quyền học tập là mọi công dân đều được",
+                options: ["hưởng tất cả chế độ ưu đãi", "thay đổi đồng bộ chương trình", "điều chỉnh phương thức đào tạo", "lựa chọn loại hình trường lớp"],
+                answer: 3,
+                explanation: "Công dân được tự do lựa chọn trường công lập, tư thục, dân lập phù hợp với điều kiện cá nhân."
+            },
+            {
+                question: "Công dân có quyền theo học các ngành nghề khác nhau phù hợp với năng khiếu, khả năng, sở thích là thể hiện quyền",
+                options: ["học tập không hạn chế", "bình đẳng về cơ hội học tập", "học bất cứ ngành nghề nào", "học thường xuyên, học suốt đời"],
+                answer: 2,
+                explanation: "Quyền học bất cứ ngành nghề nào cho phép công dân chọn ngành theo sở thích và năng lực."
+            },
+            {
+                question: "Công dân học từ Tiểu học đến Trung học, đại học và sau đại học là thực hiện quyền học tập của mình ở nội dung nào?",
+                options: ["Quyền học tập thường xuyên", "Quyền học bất cứ ngành nghề nào", "Quyền bình đẳng về cơ hội", "Quyền học không hạn chế"],
+                answer: 3,
+                explanation: "Học không hạn chế nhấn mạnh vào các bậc học từ thấp đến cao không bị giới hạn."
+            },
+            {
+                question: "Đối với người khác, hành vi nào dưới đây vi phạm quyền học tập của công dân?",
+                options: ["Từ bỏ quyền học tập suốt đời", "Từ chối quyền lợi của bản thân", "Xúc phạm nhân thân người học", "Bảo vệ danh dự người học"],
+                answer: 2,
+                explanation: "Xúc phạm nhân thân, danh dự người học gây ảnh hưởng đến tâm lý và môi trường học tập, là hành vi vi phạm pháp luật."
+            },
+            {
+                question: "Công dân vi phạm quyền và nghĩa vụ trong học tập của người khác khi cố ý",
+                options: ["hỗ trợ học tập cho HS giỏi", "xâm phạm lợi ích chính đáng người học", "bảo vệ quyền lợi HS khuyết tật", "chia sẻ nội dung giáo dục hòa nhập"],
+                answer: 1,
+                explanation: "Mọi hành vi cản trở, xâm phạm lợi ích hợp pháp của người học đều là hành vi vi phạm."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options');
+        const feedbackContainer = document.getElementById('feedback');
+        const feedbackText = document.getElementById('feedback-text');
+        const explanationText = document.getElementById('explanation');
+        const nextBtn = document.getElementById('next-btn');
+        const progress = document.getElementById('progress');
+        const qNumber = document.getElementById('question-number');
+        const scoreDisplay = document.getElementById('score-display');
+        const quizBox = document.getElementById('quiz-container');
+        const resultBox = document.getElementById('result-container');
+
+        function loadQuestion() {
+            const q = quizData[currentQuestion];
+            answered = false;
+            
+            qNumber.innerText = `Câu ${currentQuestion + 1}/${quizData.length}`;
+            progress.style.width = `${((currentQuestion) / quizData.length) * 100}%`;
+            questionText.innerText = q.question;
+            optionsContainer.innerHTML = '';
+            feedbackContainer.classList.add('hidden');
+
+            q.options.forEach((opt, index) => {
+                const button = document.createElement('button');
+                button.className = "option-card w-full text-left p-4 rounded-xl border-2 border-slate-100 hover:border-blue-200 hover:bg-blue-50 transition-all flex items-start gap-4";
+                button.innerHTML = `
+                    <span class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 font-bold text-slate-500">${String.fromCharCode(65 + index)}</span>
+                    <span class="text-slate-700 pt-1 font-medium">${opt}</span>
+                `;
+                button.onclick = () => selectOption(index);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectOption(index) {
+            if (answered) return;
+            answered = true;
+
+            const correct = quizData[currentQuestion].answer;
+            const buttons = optionsContainer.querySelectorAll('button');
+
+            buttons.forEach((btn, i) => {
+                if (i === correct) {
+                    btn.classList.add('border-green-500', 'bg-green-50');
+                    btn.querySelector('span:first-child').classList.replace('bg-slate-100', 'bg-green-500');
+                    btn.querySelector('span:first-child').classList.replace('text-slate-500', 'text-white');
+                } else if (i === index) {
+                    btn.classList.add('border-red-500', 'bg-red-50');
+                    btn.querySelector('span:first-child').classList.replace('bg-slate-100', 'bg-red-500');
+                    btn.querySelector('span:first-child').classList.replace('text-slate-500', 'text-white');
+                }
+                btn.style.cursor = 'default';
+            });
+
+            if (index === correct) {
+                score++;
+                feedbackText.innerText = "Chính xác! 🎉";
+                feedbackText.className = "text-green-600 font-bold text-lg";
+            } else {
+                feedbackText.innerText = "Chưa đúng rồi... 💡";
+                feedbackText.className = "text-red-600 font-bold text-lg";
+            }
+
+            explanationText.innerText = quizData[currentQuestion].explanation;
+            feedbackContainer.classList.remove('hidden');
+            scoreDisplay.innerText = `Điểm: ${score}`;
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            progress.style.width = '100%';
+            quizBox.classList.add('hidden');
+            resultBox.classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('accuracy').innerText = `${Math.round((score / quizData.length) * 100)}%`;
+        }
+
+        // Khởi tạo
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>
